@@ -18,7 +18,7 @@ setInterval(() => {
   garantirGrade(prisma).catch((erro) => console.error('Falha ao atualizar a grade:', erro.message));
 }, 12 * 60 * 60 * 1000).unref();
 
-const servidor = app.listen(env.PORT, (erro) => {
+const servidor = app.listen({ port: env.PORT, host: env.HOST }, (erro) => {
   if (erro) {
     console.error(`Não foi possível iniciar a API: ${erro.message}`);
     process.exit(1);

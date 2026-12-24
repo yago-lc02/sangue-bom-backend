@@ -84,7 +84,7 @@ O comando pergunta nome, e-mail, departamento e senha. Ele não altera cadastros
 
 ## Publicação com Nginx
 
-O modelo está em [implantacao/nginx.conf](implantacao/nginx.conf). Telas e API usam o mesmo domínio: gere o front-end com `VITE_API_URL=https://seudominio.com.br` e use o mesmo endereço em `FRONTEND_URL`.
+O passo a passo completo está em [implantacao/PUBLICACAO.md](implantacao/PUBLICACAO.md). O modelo do Nginx está em [implantacao/nginx.conf](implantacao/nginx.conf). Telas e API usam o mesmo domínio: gere o front-end com `VITE_API_URL=https://seudominio.com.br` e use o mesmo endereço em `FRONTEND_URL`.
 
 ## Rotas disponíveis
 

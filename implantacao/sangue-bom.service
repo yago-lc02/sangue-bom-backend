@@ -1,0 +1,23 @@
+# Mantém a API sempre ligada: inicia com o servidor e religa sozinha se cair.
+# Copie para /etc/systemd/system/sangue-bom.service
+[Unit]
+Description=API do Sangue Bom
+After=network-online.target postgresql.service
+Wants=network-online.target
+# Insiste para sempre, mesmo que o banco demore a voltar.
+StartLimitIntervalSec=0
+
+[Service]
+User=sanguebom
+WorkingDirectory=/opt/sangue-bom/sangue-bom-backend
+ExecStart=/usr/bin/node src/server.js
+Restart=always
+RestartSec=3
+# A API não precisa alterar arquivos do servidor.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
