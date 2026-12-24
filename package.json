@@ -14,6 +14,7 @@
     "banco:parar": "docker compose stop",
     "banco:migrar": "prisma migrate deploy",
     "banco:seed": "prisma db seed",
+    "admin:criar": "node scripts/criar-administrador.js",
     "demo:liberar": "node scripts/liberar-doador.js",
     "termo:gerar": "node scripts/gerar-termo.js",
     "pretest": "node --env-file=.env.test node_modules/prisma/build/index.js migrate deploy",

@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import {
-  api, corenUnico, criarCidadao, criarInterno, emailUnico, encerrar, entrar, preparar, SENHA,
+  api, corenUnico, criarCidadao, criarInterno, emailUnico, encerrar, entrar, preparar, prisma, SENHA,
 } from './apoio.js';
+import { criarPrimeiroAdministrador } from '../src/modules/usuarios/primeiroAdministrador.js';
 
 let admin;
 let sessao;
@@ -105,4 +106,13 @@ test('Notificações: o administrador recebe o registro das próprias ações, s
   assert.ok(!JSON.stringify(notificacoes).includes('Zuleica'));
   assert.equal((await api.get('/api/notificacoes').set(await entrar(dados.email))).body.naoLidas, 0);
   assert.equal((await api.get('/api/notificacoes')).status, 401);
+});
+
+test('RF003: o comando do primeiro administrador é recusado se já houver um ativo', async () => {
+  const email = emailUnico();
+  await assert.rejects(
+    criarPrimeiroAdministrador(prisma, { nome: 'Outro Administrador', email, departamento: 'TI', senha: SENHA }),
+    { codigo: 'ADMINISTRADOR_EXISTENTE' },
+  );
+  assert.equal(await prisma.usuario.count({ where: { email } }), 0);
 });

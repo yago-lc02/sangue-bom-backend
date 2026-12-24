@@ -72,6 +72,20 @@ Para testar manualmente, use o arquivo `requisicoes.http` com a extensão **REST
 Sem `SMTP_HOST` no `.env`, o código de 6 dígitos **aparece no terminal da API**.
 Para enviar e-mails de verdade, preencha as variáveis `SMTP_*`.
 
+## Primeiro administrador
+
+Com o banco vazio (servidor recém-instalado), crie o primeiro administrador direto no servidor:
+
+```powershell
+npm run admin:criar
+```
+
+O comando pergunta nome, e-mail, departamento e senha. Ele não altera cadastros existentes e se recusa a continuar se já houver um administrador ativo.
+
+## Publicação com Nginx
+
+O modelo está em [implantacao/nginx.conf](implantacao/nginx.conf). Telas e API usam o mesmo domínio: gere o front-end com `VITE_API_URL=https://seudominio.com.br` e use o mesmo endereço em `FRONTEND_URL`.
+
 ## Rotas disponíveis
 
 | Método | Rota | Acesso | Requisito |

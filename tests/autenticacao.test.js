@@ -108,6 +108,14 @@ test('RNF009: bloqueia força bruta no login e no código de recuperação', asy
   assert.equal((await api.post('/api/autenticacao/validar-codigo').send({ email, codigo })).status, 429);
 });
 
+test('Nginx: o bloqueio de login vale para o endereço real do visitante, não para o do proxy', async () => {
+  const { email } = await criarInterno('ENFERMEIRO');
+  const de = (ip, senha) => api.post('/api/autenticacao/login').set('X-Forwarded-For', ip).send({ email, senha });
+  for (let i = 0; i < 10; i += 1) assert.equal((await de('203.0.113.7', 'Errada123')).status, 401);
+  assert.equal((await de('203.0.113.7', SENHA)).status, 429); // quem errou fica bloqueado
+  assert.equal((await de('198.51.100.9', SENHA)).status, 200); // o dono da conta, em outro lugar, entra
+});
+
 test('API: JSON malformado e rota inexistente têm resposta padronizada', async () => {
   const malformado = await api.post('/api/autenticacao/login').set('Content-Type', 'application/json').send('{x');
   assert.equal(malformado.status, 400);

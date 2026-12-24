@@ -18,6 +18,10 @@ import { rotasUsuarios } from './modules/usuarios/usuarios.routes.js';
 
 export const app = express();
 
+// Em produção, a API fica atrás do Nginx, na mesma máquina. Só dele (loopback) a API aceita o
+// endereço real do visitante; de qualquer outra origem, o cabeçalho X-Forwarded-For é ignorado.
+app.set('trust proxy', 'loopback');
+
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(cors({ origin: env.origensPermitidas }));
 app.use(express.json({ limit: '50kb' }));
