@@ -1,0 +1,254 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ───────────── ENUMS (Figura 20) ─────────────
+
+enum TipoPerfil {
+  CIDADAO
+  ENFERMEIRO
+  ADMINISTRADOR
+}
+
+enum GeneroBiologico {
+  MASCULINO
+  FEMININO
+}
+
+enum TipoSanguineo {
+  A_POSITIVO
+  A_NEGATIVO
+  B_POSITIVO
+  B_NEGATIVO
+  AB_POSITIVO
+  AB_NEGATIVO
+  O_POSITIVO
+  O_NEGATIVO
+  NAO_SEI
+}
+
+enum RespostaTriagem {
+  SIM
+  NAO
+  NAO_SEI
+}
+
+enum StatusAgendamento {
+  AGENDADO
+  CONCLUIDO
+  CANCELADO
+}
+
+enum NivelNecessidade {
+  ESTAVEL
+  ALERTA
+  CRITICO
+}
+
+// ───────────── USUÁRIOS E ACESSO ─────────────
+
+model Usuario {
+  id               Int        @id @default(autoincrement())
+  nome             String     @db.VarChar(100)
+  email            String     @unique @db.VarChar(100)
+  senha            String     @db.VarChar(100) // hash bcrypt (RNF008)
+  perfil           TipoPerfil
+  fotoUrl          String?    @db.VarChar(255)
+  ativo            Boolean    @default(true) // Soft Delete (RN021)
+  dataCadastro     DateTime   @default(now())
+  aceiteTermosLgpd Boolean    @default(false)
+  dataAceite       DateTime? // nulo quando a conta interna é criada pelo Administrador
+
+  autenticacao  Autenticacao?
+  cidadao       Cidadao?
+  enfermeiro    Enfermeiro?
+  administrador Administrador?
+  notificacoes  Notificacao[]
+}
+
+model Autenticacao {
+  Usuario_id       Int       @id
+  email            String    @db.VarChar(100)
+  tokenRecuperacao String?   @db.VarChar(255) // hash do código de 6 dígitos
+  expiracaoToken   DateTime?
+
+  usuario Usuario @relation(fields: [Usuario_id], references: [id])
+}
+
+model Cidadao {
+  Usuario_id       Int             @id
+  cpf              String          @unique @db.VarChar(11)
+  telefone         String          @db.VarChar(20)
+  dataNascimento   DateTime        @db.Date
+  peso             Float
+  generoBiologico  GeneroBiologico
+  tipoSanguineo    TipoSanguineo
+  pontosAcumulados Int             @default(0)
+  aptoParaDoar     Boolean         @default(true)
+  dataUltimaDoacao DateTime?       @db.Date
+  codigoIndicacao  String?         @unique @db.VarChar(50)
+  Padrinho_id      Int?
+  Ranking_id       Int
+
+  usuario      Usuario           @relation(fields: [Usuario_id], references: [id])
+  padrinho     Cidadao?          @relation("Apadrinhamento", fields: [Padrinho_id], references: [Usuario_id])
+  afilhados    Cidadao[]         @relation("Apadrinhamento")
+  ranking      Ranking           @relation(fields: [Ranking_id], references: [id])
+  selos        Cidadao_Selo[]
+  agendamentos Agendamento[]
+  historico    HistoricoDoacao[]
+
+  @@index([Padrinho_id])
+  @@index([pontosAcumulados])
+}
+
+model Enfermeiro {
+  Usuario_id Int    @id
+  coren      String @unique @db.VarChar(20) // ex.: Coren-GO 000.000
+  cargo      String @db.VarChar(100)
+
+  usuario  Usuario            @relation(fields: [Usuario_id], references: [id])
+  qrCodes  QRCode[]
+  estoques EstoqueSanguineo[]
+}
+
+model Administrador {
+  Usuario_id   Int    @id
+  departamento String @db.VarChar(100)
+
+  usuario Usuario @relation(fields: [Usuario_id], references: [id])
+}
+
+// ───────────── AGENDAMENTO E TRIAGEM ─────────────
+
+model HorarioAtendimento {
+  id               Int      @id @default(autoincrement())
+  dataHora         DateTime @unique
+  vagasDisponiveis Int
+  limiteMaximo     Int
+
+  agendamentos Agendamento[]
+}
+
+model Agendamento {
+  id                    Int               @id @default(autoincrement())
+  localAtendimento      String            @db.VarChar(100)
+  dataHora              DateTime
+  statusAgendamento     StatusAgendamento @default(AGENDADO)
+  Cidadao_Usuario_id    Int
+  HorarioAtendimento_id Int
+
+  cidadao            Cidadao            @relation(fields: [Cidadao_Usuario_id], references: [Usuario_id])
+  horarioAtendimento HorarioAtendimento @relation(fields: [HorarioAtendimento_id], references: [id])
+  preTriagem         PreTriagem?
+  qrCode             QRCode?
+
+  @@index([Cidadao_Usuario_id, statusAgendamento])
+  @@index([HorarioAtendimento_id])
+}
+
+model PreTriagem {
+  id                       Int             @id @default(autoincrement())
+  dataPreenchimento        DateTime        @default(now())
+  jaDoouSangue             RespostaTriagem
+  doadorMedula             RespostaTriagem
+  diabetesNaoControlada    RespostaTriagem
+  tatuagemPiercing12Meses  RespostaTriagem
+  estaGravidaOuAmamentando RespostaTriagem
+  aptoTriagem              Boolean
+  Agendamento_id           Int             @unique
+
+  agendamento Agendamento @relation(fields: [Agendamento_id], references: [id])
+}
+
+model QRCode {
+  id                    Int      @id @default(autoincrement())
+  dataExpedicao         DateTime @default(now()) // Figura 21
+  dataExpiracao         DateTime // Figura 20 e RF008-A1
+  codigo                String   @unique @db.VarChar(255)
+  utilizado             Boolean  @default(false)
+  Agendamento_id        Int      @unique
+  Enfermeiro_Usuario_id Int? // preenchido na validação presencial
+
+  agendamento Agendamento @relation(fields: [Agendamento_id], references: [id])
+  enfermeiro  Enfermeiro? @relation(fields: [Enfermeiro_Usuario_id], references: [Usuario_id])
+}
+
+// ───────────── DOAÇÕES E GAMIFICAÇÃO ─────────────
+
+model HistoricoDoacao {
+  id                 Int           @id @default(autoincrement())
+  dataColeta         DateTime
+  unidadeAtendimento String        @db.VarChar(100)
+  tipoSanguineo      TipoSanguineo
+  tipoDoacao         String        @db.VarChar(100)
+  volumeML           Int
+  statusDoacao       String        @default("CONFIRMADA") @db.VarChar(100)
+  pontosGanhos       Int
+  Cidadao_Usuario_id Int
+
+  cidadao Cidadao @relation(fields: [Cidadao_Usuario_id], references: [Usuario_id])
+
+  @@index([Cidadao_Usuario_id, dataColeta])
+}
+
+model Selo {
+  id              Int    @id @default(autoincrement())
+  nomeSelo        String @unique @db.VarChar(100)
+  descricao       String @db.VarChar(255)
+  criterioDoacoes Int
+
+  cidadaos Cidadao_Selo[]
+}
+
+model Cidadao_Selo {
+  Cidadao_Usuario_id Int
+  Selo_id            Int
+
+  cidadao Cidadao @relation(fields: [Cidadao_Usuario_id], references: [Usuario_id])
+  selo    Selo    @relation(fields: [Selo_id], references: [id])
+
+  @@id([Cidadao_Usuario_id, Selo_id])
+}
+
+model Ranking {
+  id              Int      @id @default(autoincrement())
+  periodo         String   @unique @db.VarChar(50)
+  dataAtualizacao DateTime @updatedAt
+
+  cidadaos Cidadao[]
+}
+
+// ───────────── ESTOQUE E NOTIFICAÇÕES ─────────────
+
+model EstoqueSanguineo {
+  id                    Int              @id @default(autoincrement())
+  tipoSanguineo         TipoSanguineo    @unique
+  volumeLitros          Float
+  nivelNecessidade      NivelNecessidade
+  dataAtualizacao       DateTime         @updatedAt
+  Enfermeiro_Usuario_id Int
+
+  enfermeiro   Enfermeiro    @relation(fields: [Enfermeiro_Usuario_id], references: [Usuario_id])
+  notificacoes Notificacao[]
+}
+
+model Notificacao {
+  id                  Int      @id @default(autoincrement())
+  titulo              String   @db.VarChar(100)
+  mensagem            String   @db.Text
+  dataEnvio           DateTime @default(now())
+  lida                Boolean  @default(false)
+  Usuario_id          Int
+  EstoqueSanguineo_id Int? // nulo quando o aviso não é de estoque
+
+  usuario          Usuario           @relation(fields: [Usuario_id], references: [id])
+  estoqueSanguineo EstoqueSanguineo? @relation(fields: [EstoqueSanguineo_id], references: [id])
+
+  @@index([Usuario_id, lida])
+}

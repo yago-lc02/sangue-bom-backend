@@ -1,0 +1,133 @@
+# Abra no VS Code com a extensão "REST Client" e clique em "Send Request".
+@api = http://localhost:3333/api
+@senha = SangueBom123
+
+### 1. Login do Administrador
+# @name admin
+POST {{api}}/autenticacao/login
+Content-Type: application/json
+
+{ "email": "admin@sanguebom.exemplo.com", "senha": "{{senha}}" }
+
+### 2. Login do Cidadão
+# @name cidadao
+POST {{api}}/autenticacao/login
+Content-Type: application/json
+
+{ "email": "doador@sanguebom.exemplo.com", "senha": "{{senha}}" }
+
+### 3. Administrador lista usuários (200)
+GET {{api}}/usuarios?perfil=ENFERMEIRO
+Authorization: Bearer {{admin.response.body.token}}
+
+### 4. Cidadão tenta listar usuários (403 - RBAC)
+GET {{api}}/usuarios
+Authorization: Bearer {{cidadao.response.body.token}}
+
+### 5. Perfil do Cidadão
+GET {{api}}/cidadaos/perfil
+Authorization: Bearer {{cidadao.response.body.token}}
+
+### 6. Cadastro de Cidadão indicado por LUCAS123 (201; repetindo, 409)
+POST {{api}}/cidadaos
+Content-Type: application/json
+
+{
+  "nome": "Teste da Silva", "cpf": "529.982.247-25", "telefone": "(64) 99999-1234",
+  "dataNascimento": "2000-05-10", "peso": 70, "generoBiologico": "MASCULINO",
+  "tipoSanguineo": "NAO_SEI", "email": "teste@exemplo.com", "senha": "Teste1234",
+  "codigoIndicacao": "LUCAS123", "aceiteTermosLgpd": true
+}
+
+### 7. Administrador cadastra Enfermeiro
+POST {{api}}/usuarios
+Authorization: Bearer {{admin.response.body.token}}
+Content-Type: application/json
+
+{
+  "nome": "Novo Enfermeiro", "email": "novo@sanguebom.exemplo.com", "senhaProvisoria": "Provisoria1",
+  "perfil": "ENFERMEIRO", "coren": "Coren-GO 111.222", "cargo": "Coleta", "ativo": true
+}
+
+### 8. Pede o código de recuperação (aparece no terminal da API)
+POST {{api}}/autenticacao/recuperar-senha
+Content-Type: application/json
+
+{ "email": "marina@sanguebom.exemplo.com" }
+
+### 9. Redefine a senha (troque o código)
+POST {{api}}/autenticacao/redefinir-senha
+Content-Type: application/json
+
+{ "email": "marina@sanguebom.exemplo.com", "codigo": "224196", "novaSenha": "NovaSenha1", "confirmarSenha": "NovaSenha1" }
+
+### ---------- FASE 3 ----------
+
+### 10. Login da Enfermeira
+# @name enfermeira
+POST {{api}}/autenticacao/login
+Content-Type: application/json
+
+{ "email": "enfermeira@sanguebom.exemplo.com", "senha": "{{senha}}" }
+
+### 11. Painel do Cidadão (mostra a próxima doação e o código SB-...)
+# @name painel
+GET {{api}}/cidadaos/painel
+Authorization: Bearer {{cidadao.response.body.token}}
+
+### 12. Enfermeira identifica o doador pelo código do QR (faça o 11 antes)
+# @name atendimento
+POST {{api}}/coletas/identificar
+Authorization: Bearer {{enfermeira.response.body.token}}
+Content-Type: application/json
+
+{ "codigo": "{{painel.response.body.proximaDoacao.codigo}}" }
+
+### 13. Confirma a coleta (201; repetindo, 409 - QR já utilizado)
+POST {{api}}/coletas
+Authorization: Bearer {{enfermeira.response.body.token}}
+Content-Type: application/json
+
+{ "agendamentoId": {{atendimento.response.body.agendamento.id}}, "volumeML": 450, "tipoDoacao": "Sangue Total" }
+
+### 14. Histórico do Cidadão (a nova doação aparece no topo)
+GET {{api}}/historico
+Authorization: Bearer {{cidadao.response.body.token}}
+
+### 15. Ranking (troque MENSAL por ANUAL ou GERAL)
+GET {{api}}/ranking?periodo=GERAL
+Authorization: Bearer {{cidadao.response.body.token}}
+
+### 16. Login de doadora em carência
+# @name carencia
+POST {{api}}/autenticacao/login
+Content-Type: application/json
+
+{ "email": "larissa@sanguebom.exemplo.com", "senha": "{{senha}}" }
+
+### 17. Horários do mês (ajuste o mês, se preciso)
+# @name horarios
+GET {{api}}/agendamentos/horarios?mes={{$datetime 'YYYY-MM' 7 d}}
+Authorization: Bearer {{carencia.response.body.token}}
+
+### 18. Tentativa de agendar em carência (422 com a data de liberação)
+POST {{api}}/agendamentos/verificar
+Authorization: Bearer {{carencia.response.body.token}}
+Content-Type: application/json
+
+{ "horarioId": {{horarios.response.body.horarios[0].id}} }
+
+### 19. Estoque e doadores elegíveis
+GET {{api}}/estoque
+Authorization: Bearer {{enfermeira.response.body.token}}
+
+### 20. Alerta de convocação para O- (201; repetindo na mesma hora, 409)
+POST {{api}}/estoque/O_NEGATIVO/alerta
+Authorization: Bearer {{enfermeira.response.body.token}}
+
+### 21. Exclusão com senha errada (422). Com a senha certa, a conta é anonimizada para sempre.
+POST {{api}}/conta/excluir
+Authorization: Bearer {{carencia.response.body.token}}
+Content-Type: application/json
+
+{ "senha": "senha-errada" }

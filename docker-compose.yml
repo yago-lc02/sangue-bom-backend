@@ -1,0 +1,22 @@
+# Banco de dados local de desenvolvimento.
+# Porta 5433 para não conflitar com um PostgreSQL já instalado no Windows (5432).
+name: sangue-bom
+services:
+  banco:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sanguebom
+      POSTGRES_PASSWORD: sanguebom_dev
+      POSTGRES_DB: sanguebom
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - dados_banco:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sanguebom -d sanguebom"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  dados_banco:
