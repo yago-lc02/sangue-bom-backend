@@ -20,11 +20,12 @@ test('Datas: idade, soma de dias e fuso de Rio Verde', () => {
   assert.equal(diaLocal(new Date('2026-12-22T02:30:00Z')), '2026-12-21');
 });
 
-test('RF007: grade da Figura 8 (16 horários em dia útil, nenhum no fim de semana)', () => {
+test('RF007: grade do portal da Hemogo (61 horários em dia útil, nenhum no fim de semana)', () => {
   const horarios = horariosDoDia('2026-12-21'); // segunda-feira
-  assert.equal(horarios.length, 16);
-  assert.equal(horarios[0].toISOString(), '2026-12-21T11:00:00.000Z');
-  assert.equal(horarios[15].toISOString(), '2026-12-21T18:30:00.000Z');
+  assert.equal(horarios.length, 61);
+  assert.equal(new Set(horarios.map(Number)).size, 61);
+  assert.equal(horarios[0].toISOString(), '2026-12-21T11:10:00.000Z');
+  assert.equal(horarios.at(-1).toISOString(), '2026-12-21T20:55:00.000Z');
   assert.equal(horariosDoDia('2026-12-26').length + horariosDoDia('2026-12-27').length, 0);
 });
 

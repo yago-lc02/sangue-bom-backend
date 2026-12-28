@@ -5,7 +5,7 @@ import { autenticar, autorizar } from '../../middlewares/autenticacao.js';
 import { validar } from '../../middlewares/validar.js';
 import { obterRanking } from './ranking.service.js';
 
-const esquema = z.object({ periodo: z.enum(PERIODOS_RANKING, { error: 'Período inválido.' }).default('MENSAL') });
+const esquema = z.object({ periodo: z.enum(PERIODOS_RANKING, { error: 'Período inválido.' }).default('ANUAL') });
 
 export const rotasRanking = Router();
 

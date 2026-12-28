@@ -106,7 +106,7 @@ O passo a passo completo está em [implantacao/PUBLICACAO.md](implantacao/PUBLIC
 | POST | `/api/agendamentos/verificar` | Cidadão | RF005 |
 | POST | `/api/agendamentos` | Cidadão | RF006, RF007 |
 | POST | `/api/agendamentos/:id/cancelar` | Cidadão | RF007-A4 |
-| GET | `/api/ranking?periodo=MENSAL` (ou `ANUAL`, `GERAL`) | Cidadão | RF009 |
+| GET | `/api/ranking?periodo=ANUAL` (ou `GERAL`) | Cidadão | RF009 |
 | GET | `/api/historico` | Cidadão | RF011 |
 | GET | `/api/notificacoes` | Todos | RF001 a RF004, RF007, RF008, RF010 |
 | POST | `/api/notificacoes/marcar-lidas` | Todos | RF010 |

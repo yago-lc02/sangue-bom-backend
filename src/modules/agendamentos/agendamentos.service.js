@@ -1,6 +1,6 @@
 import { randomInt } from 'node:crypto';
 import { prisma } from '../../config/prisma.js';
-import { MAIORIDADE, UNIDADE, URL_TERMO_AUTORIZACAO } from '../../config/constantes.js';
+import { GRADE, MAIORIDADE, UNIDADE, URL_TERMO_AUTORIZACAO } from '../../config/constantes.js';
 import {
   calcularIdade, deColunaDate, diaLocal, formatarDia, formatarHora, instanteLocal, somarDias,
 } from '../../utils/datas.js';
@@ -47,7 +47,7 @@ export async function listarHorarios(mes) {
   });
   return horarios.map(({ id, dataHora, vagasDisponiveis }) => ({
     id, dia: diaLocal(dataHora), hora: formatarHora(dataHora), dataHora, vagasDisponiveis,
-  })).filter(({ dia }) => !ehFeriado(dia)); // grades antigas podem ter horários em feriados
+  })).filter(({ dia, hora }) => !ehFeriado(dia) && GRADE.horarios.includes(hora)); // ignora sobras de grades antigas
 }
 
 export async function obterAtivo(idCidadao) {

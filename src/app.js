@@ -26,6 +26,8 @@ app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(cors({ origin: env.origensPermitidas }));
 app.use(express.json({ limit: '50kb' }));
 
+// Dados pessoais e números que mudam a todo momento: o navegador nunca deve guardar cópia.
+app.use('/api', (req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 app.use('/documentos', express.static(path.join(import.meta.dirname, '..', 'public')));
 
 app.get('/', (req, res) => res.json({

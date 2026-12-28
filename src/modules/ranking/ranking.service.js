@@ -5,11 +5,9 @@ import { mascararNome } from '../../utils/nomes.js';
 
 const POSICOES_EXIBIDAS = 20;
 
-// Mensal: mês corrente. Anual: ano corrente. Geral: desde sempre.
+// Anual: ano corrente. Geral: desde sempre.
 function inicioDoPeriodo(periodo) {
-  const hoje = diaLocal();
-  if (periodo === 'MENSAL') return instanteLocal(`${hoje.slice(0, 7)}-01`, '00:00');
-  if (periodo === 'ANUAL') return instanteLocal(`${hoje.slice(0, 4)}-01-01`, '00:00');
+  if (periodo === 'ANUAL') return instanteLocal(`${diaLocal().slice(0, 4)}-01-01`, '00:00');
   return null;
 }
 

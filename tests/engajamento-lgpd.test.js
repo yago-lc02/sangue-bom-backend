@@ -22,7 +22,7 @@ test('RF009: ordena por pontos, mascara terceiros e destaca o próprio nome', as
   const vice = await criarCidadao({ nome: 'Wagner Vice Teste' });
   await doacoesPassadas(lider.id, [0], { pontosGanhos: 9_000_000 });
   await doacoesPassadas(vice.id, [0], { pontosGanhos: 8_000_000 });
-  for (const periodo of ['MENSAL', 'ANUAL', 'GERAL']) {
+  for (const periodo of ['ANUAL', 'GERAL']) {
     const { classificacao } = await ranking(vice.sessao, periodo);
     const [primeiro, segundo] = classificacao;
     assert.deepEqual([primeiro.nome, primeiro.selo, primeiro.proprio], ['V***e', '1º Lugar', false]);
@@ -38,9 +38,9 @@ test('RF009: o período filtra as doações e inclui o bônus de apadrinhamento'
   await doacoesPassadas(afilhado.id, [0, 400]);
   await prisma.cidadao.update({ where: { Usuario_id: padrinho.id }, data: { pontosAcumulados: 100 } });
   const proprio = async (c, periodo) => (await ranking(c.sessao, periodo)).classificacao.find((l) => l.proprio);
-  assert.equal((await proprio(padrinho, 'MENSAL')).pontos, 50);
+  assert.equal((await proprio(padrinho, 'ANUAL')).pontos, 50);
   assert.equal((await proprio(padrinho, 'GERAL')).pontos, 100);
-  assert.deepEqual([(await proprio(afilhado, 'MENSAL')).doacoes, (await proprio(afilhado, 'GERAL')).doacoes], [1, 2]);
+  assert.deepEqual([(await proprio(afilhado, 'ANUAL')).doacoes, (await proprio(afilhado, 'GERAL')).doacoes], [1, 2]);
 });
 
 test('RF009-A1: quem nunca doou aparece por último, com 0 pontos', async () => {
@@ -162,4 +162,13 @@ test('RF012: enfermeiro e administrador também encerram a conta, sem reativaç�
   assert.equal(reativar.body.erro.codigo, 'CONTA_ANONIMIZADA');
   await criarInterno('ADMINISTRADOR'); // garante que não seja o último
   assert.equal((await excluir(sessaoAdmin)).status, 200);
+});
+
+test('Notificações: a mais recente vem primeiro, mesmo com uma data futura gravada antes', async () => {
+  const { id, sessao } = await criarCidadao();
+  const base = { Usuario_id: id, mensagem: 'Teste' };
+  await prisma.notificacao.create({ data: { ...base, titulo: 'Antiga', dataEnvio: new Date(Date.now() + 90 * 86_400_000) } });
+  await prisma.notificacao.create({ data: { ...base, titulo: 'Nova' } });
+  const { notificacoes } = (await api.get('/api/notificacoes').set(sessao)).body;
+  assert.deepEqual(notificacoes.map((n) => n.titulo).slice(0, 2), ['Nova', 'Antiga']);
 });

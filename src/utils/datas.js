@@ -43,6 +43,6 @@ export const diasEntre = (inicio, fim) => Math.round((paraColunaDate(fim) - para
 
 export const formatarDia = (dia) => dia.split('-').reverse().join('/');
 
-export const formatarHora = (instante) => new Intl.DateTimeFormat('pt-BR', {
-  timeZone: FUSO_HORARIO, hour: '2-digit', minute: '2-digit',
-}).format(instante);
+// Criado uma única vez: montar o formatador a cada horário deixava a grade lenta.
+const formatadorHora = new Intl.DateTimeFormat('pt-BR', { timeZone: FUSO_HORARIO, hour: '2-digit', minute: '2-digit' });
+export const formatarHora = (instante) => formatadorHora.format(instante);

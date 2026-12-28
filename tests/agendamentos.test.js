@@ -141,10 +141,13 @@ test('RF007-A4: cancela uma só vez, devolve a vaga, notifica e permite reagenda
 test('RF007: lista só horários futuros do mês e recusa horário passado ou inexistente', async () => {
   const cidadao = await homem();
   const passado = await criarHorario(1, -1);
-  const futuro = await criarHorario(2, 1);
+  const foraDaGrade = await criarHorario(2, 1); // hora que a unidade não oferece
+  const dataHora = new Date(`${diaLocal(foraDaGrade.dataHora)}T11:10:00Z`); // 08:10
+  const vagas = { vagasDisponiveis: 2, limiteMaximo: 2 };
+  const futuro = await prisma.horarioAtendimento.upsert({ where: { dataHora }, update: vagas, create: { dataHora, ...vagas } });
   const { body } = await api.get('/api/agendamentos/horarios').query({ mes: diaLocal(futuro.dataHora).slice(0, 7) }).set(cidadao.sessao);
   assert.ok(body.horarios.some((h) => h.id === futuro.id && h.dia === diaLocal(futuro.dataHora) && h.vagasDisponiveis === 2));
-  assert.ok(!body.horarios.some((h) => h.id === passado.id));
+  assert.ok(!body.horarios.some((h) => [passado.id, foraDaGrade.id].includes(h.id)));
   assert.equal((await agendar(cidadao.sessao, passado.id)).status, 404);
   assert.equal((await agendar(cidadao.sessao, 2147483647)).status, 404);
   assert.equal((await api.get('/api/agendamentos/horarios').query({ mes: '2026-13' }).set(cidadao.sessao)).status, 400);

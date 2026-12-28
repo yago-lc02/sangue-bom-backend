@@ -18,19 +18,21 @@ export const VALIDADE_CODIGO_MINUTOS = 15;
 export const SESSAO_PADRAO = '8h';
 export const SESSAO_LEMBRAR = '7d';
 
-// RF007 - grade de atendimento (Figura 8)
+// RF007 - grade de atendimento: horários oferecidos no portal atual da Hemogo (consulta em 28/12/2026)
 export const GRADE = {
   diasAFrente: 90,
-  primeiroHorario: '08:00',
-  ultimoHorario: '15:30',
-  intervaloMinutos: 30,
   vagasPorHorario: 4,
+  horarios: `
+    08:10 08:20 08:30 08:40 08:50 09:00 09:10 09:20 09:30 09:40 09:50 10:00 10:10 10:20 10:30 10:40 10:50
+    11:00 11:10 11:20 11:30 11:40 11:50 12:00 12:10 12:20 12:30 12:40 12:50 13:00 13:20 13:40 13:50
+    14:00 14:10 14:20 14:30 14:40 14:50 15:00 15:10 15:20 15:30 15:40 15:50 16:00 16:10 16:20 16:30 16:40 16:50
+    17:00 17:10 17:20 17:25 17:30 17:35 17:40 17:45 17:50 17:55`.trim().split(/\s+/),
 };
 
 // Domínio reservado (RFC 2606) que identifica contas anonimizadas (RF012).
 export const DOMINIO_ANONIMIZADO = '@anonimizado.invalid';
 
-export const PERIODOS_RANKING = ['MENSAL', 'ANUAL', 'GERAL'];
+export const PERIODOS_RANKING = ['ANUAL', 'GERAL'];
 
 // RF009 - selos por quantidade de doações confirmadas
 export const SELOS = [
@@ -42,17 +44,17 @@ export const SELOS = [
 // Quadro 1 - pontuação
 export const PONTOS = { SANGUE: 200, PLAQUETAS: 300, BONUS_CRITICO: 100, BONUS_PADRINHO: 50 };
 
-// RF010 - limites em litros: até "critico" = CRITICO; até "alerta" = ALERTA; acima = ESTAVEL.
+// RF010 - limites em litros: até "critico" = CRITICO; a partir de "estavel" = ESTAVEL; entre os dois = ALERTA.
 // Valores acadêmicos, coerentes com a Figura 12. Devem ser validados com o Hemocentro.
 export const LIMITES_ESTOQUE = {
-  O_NEGATIVO: { critico: 30, alerta: 60 },
-  O_POSITIVO: { critico: 100, alerta: 200 },
-  A_NEGATIVO: { critico: 10, alerta: 25 },
-  A_POSITIVO: { critico: 80, alerta: 160 },
-  B_NEGATIVO: { critico: 5, alerta: 15 },
-  B_POSITIVO: { critico: 20, alerta: 40 },
-  AB_NEGATIVO: { critico: 1, alerta: 3 },
-  AB_POSITIVO: { critico: 5, alerta: 15 },
+  O_NEGATIVO: { critico: 30, estavel: 60 },
+  O_POSITIVO: { critico: 100, estavel: 200 },
+  A_NEGATIVO: { critico: 10, estavel: 25 },
+  A_POSITIVO: { critico: 80, estavel: 160 },
+  B_NEGATIVO: { critico: 5, estavel: 15 },
+  B_POSITIVO: { critico: 20, estavel: 40 },
+  AB_NEGATIVO: { critico: 1, estavel: 3 },
+  AB_POSITIVO: { critico: 5, estavel: 15 },
 };
 
 // RN001 - limite de idade para a primeira doação

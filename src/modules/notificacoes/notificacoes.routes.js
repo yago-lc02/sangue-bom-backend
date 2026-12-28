@@ -9,7 +9,8 @@ rotasNotificacoes.get('/', async (req, res) => {
   const where = { Usuario_id: req.usuario.id };
   const [notificacoes, naoLidas] = await prisma.$transaction([
     prisma.notificacao.findMany({
-      where, orderBy: [{ dataEnvio: 'desc' }, { id: 'desc' }], take: 30,
+      // Pelo id, que segue a ordem dos acontecimentos mesmo se o relógio do computador mudar.
+      where, orderBy: { id: 'desc' }, take: 30,
       select: { id: true, titulo: true, mensagem: true, dataEnvio: true, lida: true },
     }),
     prisma.notificacao.count({ where: { ...where, lida: false } }),

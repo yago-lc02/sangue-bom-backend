@@ -94,7 +94,7 @@ Content-Type: application/json
 GET {{api}}/historico
 Authorization: Bearer {{cidadao.response.body.token}}
 
-### 15. Ranking (troque MENSAL por ANUAL ou GERAL)
+### 15. Ranking (troque GERAL por ANUAL)
 GET {{api}}/ranking?periodo=GERAL
 Authorization: Bearer {{cidadao.response.body.token}}
 

@@ -170,12 +170,15 @@ test('RF008: valida volume e tipo de doação', async () => {
 });
 
 test('RF010: ajuste manual recalcula o nível e recusa valor negativo', async () => {
-  for (const [volume, nivel] of [[30, 'CRITICO'], [30.01, 'ALERTA'], [60, 'ALERTA'], [60.01, 'ESTAVEL']]) {
+  for (const [volume, nivel] of [[30, 'CRITICO'], [30.01, 'ALERTA'], [59.99, 'ALERTA'], [60, 'ESTAVEL']]) {
     assert.equal((await definirEstoque('O_NEGATIVO', volume)).body.estoque.nivelNecessidade, nivel);
   }
   assert.equal((await definirEstoque('O_NEGATIVO', -1)).status, 400);
   assert.equal((await definirEstoque('NAO_SEI', 10)).status, 400);
-  assert.equal((await api.get('/api/estoque').set(sessao)).body.estoque.length, 8);
+  const resposta = await api.get('/api/estoque').set(sessao);
+  assert.equal(resposta.body.estoque.length, 8);
+  assert.deepEqual(resposta.body.estoque.find((e) => e.tipoSanguineo === 'O_NEGATIVO').limites, { critico: 30, estavel: 60 });
+  assert.equal(resposta.headers['cache-control'], 'no-store'); // a tela sempre recebe o valor atual
 });
 
 test('RF010: conta elegíveis e notifica todos os cidadãos ativos, sem duplicar', async () => {

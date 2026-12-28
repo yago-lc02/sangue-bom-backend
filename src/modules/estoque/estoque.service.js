@@ -51,6 +51,7 @@ export async function listar(idEnfermeiro) {
   });
   return estoque.map((e) => ({
     ...paraResposta(e),
+    limites: LIMITES_ESTOQUE[e.tipoSanguineo],
     ...(emEscassez.includes(e.tipoSanguineo) && {
       doadoresElegiveis: doadores
         .filter((d) => d.tipoSanguineo === e.tipoSanguineo && statusBiologico(d).apto).length,

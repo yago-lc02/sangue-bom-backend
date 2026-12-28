@@ -2,21 +2,8 @@ import { GRADE } from '../../config/constantes.js';
 import { diaLocal, instanteLocal, somarDias } from '../../utils/datas.js';
 import { diaDeAtendimento } from '../../utils/feriados.js';
 
-const emMinutos = (hora) => {
-  const [h, m] = hora.split(':').map(Number);
-  return h * 60 + m;
-};
-const emHora = (minutos) =>
-  `${String(Math.floor(minutos / 60)).padStart(2, '0')}:${String(minutos % 60).padStart(2, '0')}`;
-
-export function horariosDoDia(dia) {
-  if (!diaDeAtendimento(dia)) return [];
-  const horarios = [];
-  for (let m = emMinutos(GRADE.primeiroHorario); m <= emMinutos(GRADE.ultimoHorario); m += GRADE.intervaloMinutos) {
-    horarios.push(instanteLocal(dia, emHora(m)));
-  }
-  return horarios;
-}
+export const horariosDoDia = (dia) =>
+  (diaDeAtendimento(dia) ? GRADE.horarios.map((hora) => instanteLocal(dia, hora)) : []);
 
 // Cria os horários que faltam; os existentes (com vagas já reservadas) não são tocados.
 export async function garantirGrade(prisma) {
