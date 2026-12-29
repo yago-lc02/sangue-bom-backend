@@ -1,5 +1,5 @@
 import { prisma } from '../../config/prisma.js';
-import { DOMINIO_ANONIMIZADO } from '../../config/constantes.js';
+import { DOMINIO_ANONIMIZADO, pontosPorTipo } from '../../config/constantes.js';
 
 // RF011
 export async function consultarProprio(idCidadao) {
@@ -9,7 +9,9 @@ export async function consultarProprio(idCidadao) {
   return {
     totalLitros: doacoes.reduce((total, d) => total + d.volumeML, 0) / 1000,
     ultimaDoacao: doacoes[0]?.dataColeta ?? null,
-    doacoes: doacoes.map(({ Cidadao_Usuario_id, ...doacao }) => doacao),
+    doacoes: doacoes.map(({ Cidadao_Usuario_id, ...doacao }) => ({
+      ...doacao, bonusCritico: doacao.pontosGanhos - pontosPorTipo(doacao.tipoDoacao),
+    })),
   };
 }
 

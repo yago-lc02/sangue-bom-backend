@@ -1,5 +1,5 @@
 import { prisma } from '../../config/prisma.js';
-import { MAIORIDADE, PONTOS, ROTULO_TIPO_SANGUINEO, UNIDADE } from '../../config/constantes.js';
+import { MAIORIDADE, pontosPorTipo, PONTOS, ROTULO_TIPO_SANGUINEO, UNIDADE } from '../../config/constantes.js';
 import { calcularIdade, deColunaDate, diaLocal, diasEntre, paraColunaDate } from '../../utils/datas.js';
 import { ErroApp } from '../../utils/erros.js';
 import { abreviarNome } from '../../utils/nomes.js';
@@ -113,7 +113,8 @@ export async function confirmar({ agendamentoId, volumeML, tipoDoacao, tipoSangu
     }
 
     // 6. Histórico, estoque e pontuação do doador.
-    const pontosGanhos = (tipoDoacao === 'Plaquetas' ? PONTOS.PLAQUETAS : PONTOS.SANGUE) + bonusCritico;
+    const pontosDoacao = pontosPorTipo(tipoDoacao);
+    const pontosGanhos = pontosDoacao + bonusCritico;
     await tx.historicoDoacao.create({
       data: {
         dataColeta: agora, unidadeAtendimento: UNIDADE, tipoSanguineo: tipo, tipoDoacao, volumeML,
@@ -149,7 +150,9 @@ export async function confirmar({ agendamentoId, volumeML, tipoDoacao, tipoSangu
 
     // 9. Avisos no sino do doador e do enfermeiro.
     await notificar(tx, idCidadao, 'Doação confirmada', [
-      `Obrigado por doar! Você ganhou ${pontosGanhos} pontos${bonusCritico ? ', com bônus de estoque crítico' : ''}.`,
+      bonusCritico
+        ? `Obrigado por doar! Você ganhou ${pontosGanhos} pontos: ${pontosDoacao} pela doação + ${bonusCritico} de bônus por estoque crítico.`
+        : `Obrigado por doar! Você ganhou ${pontosGanhos} pontos.`,
       selosConquistados.length > 0 && `Novo selo: ${selosConquistados.join(', ')}.`,
     ].filter(Boolean).join(' '));
     await notificar(tx, idEnfermeiro, 'Doação validada',

@@ -145,7 +145,7 @@ test('RF007: lista só horários futuros do mês e recusa horário passado ou in
   const foraDaGrade = await prisma.horarioAtendimento.update({ // 6h antes: madrugada, fora do atendimento
     where: { id: sorteado.id }, data: { dataHora: new Date(sorteado.dataHora.getTime() - 6 * 3_600_000) },
   });
-  const dataHora = new Date(`${diaLocal(foraDaGrade.dataHora)}T11:10:00Z`); // 08:10
+  const dataHora = new Date(`${diaLocal(foraDaGrade.dataHora)}T11:15:00Z`); // 08:15
   const vagas = { vagasDisponiveis: 2, limiteMaximo: 2 };
   const futuro = await prisma.horarioAtendimento.upsert({ where: { dataHora }, update: vagas, create: { dataHora, ...vagas } });
   const { body } = await api.get('/api/agendamentos/horarios').query({ mes: diaLocal(futuro.dataHora).slice(0, 7) }).set(cidadao.sessao);

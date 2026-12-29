@@ -101,6 +101,23 @@ test('Quadro 1: pontuação por tipo de doação, com e sem estoque crítico', a
   }
 });
 
+test('RN017: o doador vê quanto ganhou pela doação e quanto foi bônus', async () => {
+  const lerAvisoEHistorico = async (volume) => {
+    const doador = await comAgendamento();
+    await definirEstoque('A_POSITIVO', volume);
+    await coletar(doador.agendamento.id, { tipoDoacao: 'Plaquetas' });
+    const { notificacoes } = (await api.get('/api/notificacoes').set(doador.sessao)).body;
+    const { doacoes } = (await api.get('/api/historico').set(doador.sessao)).body;
+    return [notificacoes.find((n) => n.titulo === 'Doação confirmada').mensagem, doacoes[0].bonusCritico];
+  };
+  const [comBonus, bonus] = await lerAvisoEHistorico(80);
+  assert.match(comBonus, /Você ganhou 400 pontos: 300 pela doação \+ 100 de bônus por estoque crítico\./);
+  assert.equal(bonus, 100);
+  const [semBonus, nenhum] = await lerAvisoEHistorico(385);
+  assert.match(semBonus, /Você ganhou 300 pontos\./);
+  assert.equal(nenhum, 0);
+});
+
 test('RF008-A1: código inexistente, cancelado, expirado ou CPF sem agendamento', async () => {
   const doador = await comAgendamento();
   const semAgendamento = await criarCidadao();
